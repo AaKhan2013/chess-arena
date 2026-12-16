@@ -260,7 +260,8 @@ h1 {
 .piece {
   display: block;
   line-height: 1;
-  font-family: 'DejaVu Sans', 'Segoe UI Symbol', serif;
+  font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Arial Unicode MS', serif;
+  font-variant-emoji: text;
   font-size: clamp(25px, 6.2vw, 65px);
   user-select: none;
   transform: translateY(-2%);
@@ -360,6 +361,8 @@ h1 {
 }
 
 .piece.black {
+  font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Arial Unicode MS', serif !important;
+  font-variant-emoji: text;
   color: #29231e;
   -webkit-text-stroke: .5px #f1e1c9;
   text-shadow: 0 2px 1px #fff4;
@@ -652,8 +655,7 @@ body.arena-tab-mode .game-layout{margin-top:0}
   <nav class="arena-nav" aria-label="Main navigation">
     <button class="arena-nav-button active" data-page-button="home" onclick="switchArenaPage('home')">Home</button>
     <button class="arena-nav-button" data-page-button="play" onclick="switchArenaPage('play')">Play</button>
-    <button class="arena-nav-button" data-page-button="train" onclick="switchArenaPage('train')">Train</button>
-    <button class="arena-nav-button" data-page-button="tools" onclick="switchArenaPage('tools')">Tools</button>
+    <button class="arena-nav-button" data-page-button="more" onclick="switchArenaPage('more')">More</button>
   </nav>
   <button id="darkModeToggle" onclick="toggleDarkMode()" style="border:1px solid var(--border);background:var(--control);color:var(--text);padding:8px 10px;cursor:pointer;font:inherit;font-size:12px">Switch to dark mode</button>
 </header>
@@ -960,8 +962,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 // OWNER SETUP: paste your Supabase Project URL and Publishable key here.
 // Never put a service_role/secret key in a browser website.
-const PUBLIC_SUPABASE_URL = 'https://pcimsonyufbkkpfozyoe.supabase.co';
-const PUBLIC_SUPABASE_KEY = 'sb_publishable_vUW-sO_IpODU_yXs8ECNqg_oUG-WEzu';
+const PUBLIC_SUPABASE_URL = 'PASTE_YOUR_SUPABASE_PROJECT_URL_HERE';
+const PUBLIC_SUPABASE_KEY = 'PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE';
 
 const game = new Chess();
 
@@ -1015,7 +1017,7 @@ async function createOnlineRoom(){
   try{
     if(onlineChannel){await supabaseClient.removeChannel(onlineChannel);onlineChannel=null;}
     onlineGameId=null; onlineActive=false; onlineWaiting=false;
-    newGame(); onlineActive=true; onlineWaiting=true; onlineColor='w'; mode='Practice Mode';
+    flipped=false; newGame(); onlineActive=true; onlineWaiting=true; onlineColor='w'; mode='Practice Mode';
     const cfg=readOnlineConfig(); const roomCode=Math.random().toString(36).slice(2,8).toUpperCase();
     const {data,error}=await supabaseClient.from('chess_games').insert({room_code:roomCode,white_player:cfg.name,white_player_id:onlineUserId,current_turn:'white',fen:game.fen(),pgn:'',status:'waiting'}).select('id,room_code').single();
     if(error) throw error; onlineGameId=data.id; document.getElementById('onlineRoomCode').value=data.room_code;
@@ -1029,7 +1031,7 @@ async function joinOnlineRoom(){
     if(onlineChannel){await supabaseClient.removeChannel(onlineChannel);onlineChannel=null;}
     const cfg=readOnlineConfig(); const {data:gameId,error}=await supabaseClient.rpc('join_chess_game',{p_room_code:code,p_player_name:cfg.name}); if(error) throw error;
     const {data:row,error:readError}=await supabaseClient.from('chess_games').select('*').eq('id',gameId).single(); if(readError) throw readError;
-    onlineGameId=gameId; onlineColor='b'; onlineActive=true; onlineWaiting=false; mode='Practice Mode'; loadOnlinePosition(row); subscribeOnlineGame();
+    onlineGameId=gameId; onlineColor='b'; flipped=true; onlineActive=true; onlineWaiting=false; mode='Practice Mode'; loadOnlinePosition(row); subscribeOnlineGame();
     onlineStatus('Joined room '+code+'. You are Black. Your friend is White.');
   }catch(e){onlineStatus('Could not join room: '+(e.message||String(e)));}
 }
@@ -1062,7 +1064,7 @@ async function publishOnlineMove(){
   catch(e){onlineStatus('Could not send move: '+(e.message||String(e))+' Your board may be out of sync; leave and rejoin the room.');}
 }
 async function leaveOnlineGame(){
-  onlineActive=false; onlineWaiting=false; onlineGameId=null; onlineColor=null;
+  onlineActive=false; onlineWaiting=false; onlineGameId=null; onlineColor=null; flipped=false;
   if(onlineChannel&&supabaseClient){await supabaseClient.removeChannel(onlineChannel);onlineChannel=null;}
   onlineStatus('You left the online game.'); newGame();
 }
@@ -1220,7 +1222,7 @@ function recordFinishedGame() {
 
 const symbols = {
   wp:"♙", wr:"♖", wn:"♘", wb:"♗", wq:"♕", wk:"♔",
-  bp:"♟", br:"♜", bn:"♞", bb:"♝", bq:"♛", bk:"♚"
+  bp:"♟︎", br:"♜", bn:"♞", bb:"♝", bq:"♛", bk:"♚"
 };
 
 let selected = null;
@@ -2243,7 +2245,7 @@ function loadDarkMode(){let enabled=false;try{enabled=localStorage.getItem('ches
 
 
 function switchArenaPage(page){
-  const allowed=['home','play','train','tools'];
+  const allowed=['home','play','more'];
   if(!allowed.includes(page)) return;
   document.body.classList.add('arena-tab-mode');
   document.querySelectorAll('[data-arena-page]').forEach(el=>el.classList.toggle('arena-page-hidden',el.dataset.arenaPage!==page));
@@ -2261,14 +2263,14 @@ function setupArenaPages(){
   const tag=(selector,page)=>{const el=get(selector);if(el)el.dataset.arenaPage=page;};
   tag('.heading','home');tag('.dashboard','home');tag('.recent-panel','home');
   tag('.game-modes','play');tag('#onlinePanel','play');tag('#computerSettings','play');tag('.game-layout','play');
-  tag('#features','train');tag('#arenaExpansion','train');
+  tag('#features','more');tag('#arenaExpansion','more');
   const academy=document.getElementById('academyPanel');
   const trainingGrid=document.getElementById('arenaExpansion');
-  if(academy&&trainingGrid){trainingGrid.appendChild(academy);academy.dataset.arenaPage='train';}
+  if(academy&&trainingGrid){trainingGrid.appendChild(academy);academy.dataset.arenaPage='more';}
   const toolsGrid=document.getElementById('majorFeatures');
-  if(toolsGrid){toolsGrid.dataset.arenaPage='tools';}
+  if(toolsGrid){toolsGrid.dataset.arenaPage='more';}
   let initial='home';
-  try{const saved=localStorage.getItem('chessArenaActivePageV1');if(['home','play','train','tools'].includes(saved))initial=saved;}catch{}
+  try{const saved=localStorage.getItem('chessArenaActivePageV1');if(['home','play','more'].includes(saved))initial=saved;else if(saved==='train'||saved==='tools')initial='more';}catch{}
   switchArenaPage(initial);
 }
 
