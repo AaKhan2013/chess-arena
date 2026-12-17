@@ -682,6 +682,149 @@ body.arena-tab-mode .game-layout{margin-top:0}
 .profile-modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .profile-modal-actions button{padding:10px 15px;border:1px solid var(--border);background:var(--control);color:var(--text);font:inherit;cursor:pointer}
 .profile-modal-actions .primary{background:var(--brown-dark);color:#fff}
+
+
+/* Final dark-mode consistency and More-page icon polish */
+body.dark-mode .profile-card,
+body.dark-mode .dashboard-panel,
+body.dark-mode .recent-panel,
+body.dark-mode .feature-panel,
+body.dark-mode .expansion-panel,
+body.dark-mode .major-panel,
+body.dark-mode .player-bar,
+body.dark-mode .mode,
+body.dark-mode .replay-controls button,
+body.dark-mode .expansion-item button,
+body.dark-mode .expansion-actions button,
+body.dark-mode .feature-actions button,
+body.dark-mode .feature-select,
+body.dark-mode .theme-controls select,
+body.dark-mode .computer-settings select,
+body.dark-mode .profile-modal-card {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+body.dark-mode .mode.active,
+body.dark-mode .feature-actions button.primary,
+body.dark-mode .major-controls button.primary,
+body.dark-mode .expansion-actions button.primary,
+body.dark-mode .profile-modal-actions .primary,
+body.dark-mode .action.primary {
+  background: #805737 !important;
+  color: #fff !important;
+  border-color: #805737 !important;
+}
+
+body.dark-mode .feature-panel,
+body.dark-mode .expansion-panel,
+body.dark-mode .major-panel,
+body.dark-mode .recent-panel,
+body.dark-mode .profile-card,
+body.dark-mode .dashboard-panel {
+  box-shadow: none;
+}
+
+body.dark-mode .achievement,
+body.dark-mode .achievement.unlocked,
+body.dark-mode .expansion-item,
+body.dark-mode .performance-stat,
+body.dark-mode .analysis-move,
+body.dark-mode .lesson-card,
+body.dark-mode .club-card,
+body.dark-mode .engine-output,
+body.dark-mode .lesson-content {
+  background: #2b2923 !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+body.dark-mode .feature-actions button,
+body.dark-mode .expansion-item button,
+body.dark-mode .expansion-actions button,
+body.dark-mode .replay-controls button,
+body.dark-mode .major-controls button:not(.primary) {
+  background: var(--control) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+/* Larger, warm walnut-toned icons in the More section */
+#features .achievement-icon,
+#arenaExpansion .achievement-icon,
+#majorFeatures .achievement-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  width: 38px;
+  height: 38px;
+  font-size: 29px;
+  line-height: 1;
+  color: var(--brown-dark);
+  filter: saturate(.7);
+}
+body.dark-mode #features .achievement-icon,
+body.dark-mode #arenaExpansion .achievement-icon,
+body.dark-mode #majorFeatures .achievement-icon {
+  color: #d2aa80;
+  filter: saturate(.55) brightness(1.12);
+}
+#features .achievement,
+#arenaExpansion .achievement {
+  gap: 12px;
+  min-height: 62px;
+}
+
+
+
+/* Dark-mode fix v2: cover the complete chess play area, including elements
+   that previously kept hard-coded light backgrounds. */
+body.dark-mode .sidebar {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+body.dark-mode .sidebar-section {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+body.dark-mode .captured-tray {
+  background: var(--control) !important;
+  color: var(--muted) !important;
+  border-color: var(--border) !important;
+}
+body.dark-mode .status {
+  background: var(--control) !important;
+  color: var(--text) !important;
+  border-left-color: #b8875d !important;
+}
+body.dark-mode .player-bar {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+body.dark-mode .action:not(.primary),
+body.dark-mode .sound-toggle {
+  background: var(--control) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+body.dark-mode .action:not(.primary):hover,
+body.dark-mode .sound-toggle:hover {
+  background: #39352d !important;
+}
+body.dark-mode .captured-label,
+body.dark-mode .captured-pieces { color: var(--muted) !important; }
+body.dark-mode .sidebar .section-heading { color: var(--text) !important; }
+body.dark-mode #difficulty {
+  background: var(--control) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
 </style>
 </head>
 
@@ -1028,7 +1171,9 @@ body.arena-tab-mode .game-layout{margin-top:0}
   </div>
 </div>
 
-<footer>CHESS ARENA · THINK BEFORE YOU MOVE</footer>
+<footer>CHESS ARENA · THINK BEFORE YOU MOVE
+  <div class="credit-line" style="margin-top:8px;font-size:11px;letter-spacing:1.2px;opacity:.72">DEVELOPED BY AYAAN KHAN</div>
+</footer>
 
 <script type="module">
 import { Chess } from
